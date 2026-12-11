@@ -36,6 +36,15 @@ assert.deepStrictEqual(
   }
 );
 
+const soloOpenAI = propiedadesBase();
+delete soloOpenAI.GEMINI_API_KEY;
+soloOpenAI.OPENAI_API_KEY = 'clave-openai-prueba';
+soloOpenAI.OPENAI_MODELO = 'gpt-5';
+const configuracionSoloOpenAI = sandbox._configConstruir(soloOpenAI);
+assert.strictEqual(configuracionSoloOpenAI.geminiIA.apiKey, undefined);
+assert.strictEqual(configuracionSoloOpenAI.openAI.apiKey, 'clave-openai-prueba');
+assert.strictEqual(configuracionSoloOpenAI.openAI.modelo, 'gpt-5');
+
 const agendaVacia = propiedadesBase();
 agendaVacia.ACTA_AGENDA_FIJA = '   ';
 assert.strictEqual(

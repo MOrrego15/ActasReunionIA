@@ -210,11 +210,18 @@ exportación Word.
 | **Despliegue** | Google Apps Script vía `clasp` |
 | **Flujo** | Nuevo modelo funcional orientado a reuniones que no son Daily |
 
+La implementación web publicada corresponde a la versión 6 e incorpora la
+separación de credenciales y el uso efectivo de `OPENAI_MODELO`.
+
 La rama `ActasReunion2IA_G` constituye un nuevo modelo orientado a generar
 actas de reuniones que no corresponden a sesiones Daily. Conserva Google
 Gemini como motor principal de análisis y mantiene una implementación web y un
 proyecto Apps Script independientes. No se fusionará con `main` ni con
 `ActasReuIA_GEMI` sin aprobación explícita.
+
+Cuando solo se configura OpenAI, `OPENAI_MODELO` determina el modelo enviado a
+la API. Las credenciales de OpenAI y Gemini permanecen separadas: una clave de
+OpenAI nunca se reutiliza para solicitar contenido a Google Gemini.
 
 No se declara una versión semántica formal hasta que exista una publicación
 aprobada.

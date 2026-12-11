@@ -280,3 +280,16 @@ fusionarla con `main` sin autorización explícita.
 - **Consecuencia:** Una configuración ausente o todavía asociada al modelo 2.0
   vuelve a operar sin almacenar ni exponer secretos. Los errores dirigidos
   muestran etapa y código técnico seguro para evitar diagnósticos genéricos.
+
+## DA-034: Separación de credenciales y modelo OpenAI configurable
+
+- **Estado:** Aceptada.
+- **Decisión:** `GEMINI_API_KEY` y `OPENAI_API_KEY` no se sustituyen entre sí.
+  El respaldo OpenAI usa el valor efectivo de `OPENAI_MODELO` en lugar de una
+  versión fechada incrustada en el código.
+- **Motivo:** Una clave OpenAI enviada a Gemini produce un rechazo innecesario;
+  además, una versión fechada retirada puede responder HTTP 404 aunque la clave
+  y el saldo sean válidos.
+- **Consecuencia:** El flujo puede operar solo con OpenAI sin efectuar una
+  solicitud Gemini inválida y permite cambiar el modelo desde Script
+  Properties sin volver a publicar código.

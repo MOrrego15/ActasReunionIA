@@ -154,3 +154,11 @@ navegador mantiene varias sesiones y devolver HTTP 403. La descarga usa por ello
 un token aleatorio de diez minutos y un solo uso; el servidor autorizado entrega
 el DOCX en Base64 sin exponer correo ni ID en la URL. Para limitar memoria y
 tiempo de ejecución, se rechazan archivos mayores de 10 MB.
+
+## 12. Retiro de modelos y cruce de credenciales de IA
+
+Una versión de modelo fechada puede dejar de existir y responder HTTP 404. Del
+mismo modo, reutilizar una clave de un proveedor con otro oculta el diagnóstico
+real. La mitigación consiste en mantener credenciales separadas, respetar el
+modelo configurable y registrar únicamente el estado HTTP y un código técnico,
+sin cuerpos de respuesta ni secretos.

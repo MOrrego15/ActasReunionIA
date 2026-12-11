@@ -155,7 +155,7 @@ function _configConstruir(propiedadesScript) {
       repositorioId: identificadorRepositorioProcesados
     }),
     geminiIA: Object.freeze({
-      apiKey: claveApiGemini || claveApiOpenAI,
+      apiKey: claveApiGemini,
       modelo: modeloGemini
     }),
     openAI: Object.freeze({

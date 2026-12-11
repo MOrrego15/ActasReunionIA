@@ -683,3 +683,10 @@ Existen tres entornos sin asociación compartida:
 Cada carpeta mantiene su propio `.clasp.json` local. Este archivo no forma
 parte del repositorio. Los despliegues deben comprobar rama, commit, proyecto
 esperado, Script ID enmascarado y lista de archivos antes de publicar.
+
+## Separación de proveedores de IA
+
+Las configuraciones `geminiIA` y `openAI` conservan credenciales independientes.
+Si no existe `GEMINI_API_KEY`, el intento Gemini termina como configuración no
+disponible y el respaldo OpenAI utiliza exclusivamente `OPENAI_API_KEY` y el
+modelo declarado en `OPENAI_MODELO`.

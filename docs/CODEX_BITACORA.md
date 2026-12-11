@@ -5037,3 +5037,52 @@ nueva autenticación, todavía pendiente al momento del diagnóstico local.
   `https://script.google.com/macros/s/AKfycbw2-H74M7V7lRri9EC1yehucw-Z-3Z7wxr4IpcKJjJk-lxHxz-3Q08SE4306SEqhiQ/exec?vista=notas`.
 - Pendiente únicamente el respaldo final mediante commit y Git push.
 
+# Cambio 0083
+Fecha: 2026-12-11
+Autor: Codex
+
+## Incidencia
+
+La generación dirigida informó `Etapa: OPENAI` y código
+`OPENAI_SOLICITUD_RECHAZADA`.
+
+## Diagnóstico
+
+La ejecución registrada respondió HTTP 404 desde OpenAI. No fue un rechazo por
+saldo: el módulo utilizaba una versión fechada de modelo incrustada en el
+código, distinta de `OPENAI_MODELO`. Además, al no existir `GEMINI_API_KEY`, la
+configuración reutilizaba indebidamente `OPENAI_API_KEY` para el intento Gemini.
+No se registraron ni versionaron valores de credenciales.
+
+## Solución local
+
+- Separar las claves de Gemini y OpenAI sin sustitución cruzada.
+- Utilizar el modelo definido en `OPENAI_MODELO` para la solicitud OpenAI.
+- Incorporar pruebas para el escenario con solo OpenAI y para verificar que el
+  modelo configurado llega a la carga HTTP.
+- Documentar la decisión y el riesgo de modelos retirados.
+
+## Archivos modificados
+
+- `AppsScript/Config.gs`
+- `AppsScript/OpenAI.gs`
+- `Pruebas/ConfigActa.test.js`
+- `Pruebas/OpenAIConfiguracion.test.js`
+- `README.md`
+- `Documentacion/Arquitectura.md`
+- `Documentacion/Decisiones_Arquitectonicas.md`
+- `Documentacion/Riesgos_Tecnicos.md`
+- `docs/CODEX_BITACORA.md`
+
+## Estado
+
+- Las 17 pruebas finalizaron correctamente.
+- `git diff --check` finalizó sin errores.
+- La sesión institucional de `clasp` requirió reautenticación y se restableció
+  correctamente con la cuenta autorizada.
+- `clasp push` publicó 21 archivos a las 16:55:20, hora de Lima.
+- La implementación web independiente fue actualizada a la versión 6.
+- Descripción: `ActasReunion2IA_G - corrección integración OpenAI`.
+- Se conservó la URL pública existente de la vista de notas.
+- El commit y Git push se realizan como cierre de la publicación autorizada.
+

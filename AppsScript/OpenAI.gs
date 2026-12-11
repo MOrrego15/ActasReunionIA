@@ -70,7 +70,7 @@ function solicitarActaEstructurada(mensajes, contexto) {
   }
 
   const carga = {
-    model: 'gpt-5-mini-2025-08-07',
+    model: configuracion.openAI.modelo,
     reasoning_effort: 'minimal',
     max_completion_tokens: 2500,
     messages: mensajes,
