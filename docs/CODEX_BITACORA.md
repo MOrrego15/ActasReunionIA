@@ -4976,6 +4976,42 @@ el objeto está ausente.
   `https://script.google.com/macros/s/AKfycbw2-H74M7V7lRri9EC1yehucw-Z-3Z7wxr4IpcKJjJk-lxHxz-3Q08SE4306SEqhiQ/exec?vista=notas`.
 - El commit y Git push se realizan como cierre de la publicación autorizada.
 
+# Cambio 0085
+Fecha: 2026-12-11
+Autor: Codex
+
+## Solicitud
+
+Aplicar una última solución al rechazo OpenAI persistente y desplegarla.
+
+## Diagnóstico
+
+La versión 7 utilizó correctamente Responses API, pero `gpt-5` continuó
+respondiendo HTTP 404. La clave operativa no dispone de ese identificador de
+modelo.
+
+## Solución
+
+- Mantener `OPENAI_MODELO` como primera selección.
+- Ante HTTP 404, realizar un único intento con `gpt-4o-mini`.
+- No activar el respaldo ante autenticación, cuota, red o errores del servicio.
+- Omitir parámetros de razonamiento en modelos que no los requieren.
+
+## Validaciones
+
+- La prueba simula HTTP 404 en `gpt-5` y éxito posterior con `gpt-4o-mini`.
+- Las 17 pruebas del proyecto finalizaron correctamente.
+- `git diff --check` finalizó sin errores.
+
+## Despliegue
+
+- Autorizado expresamente por el usuario.
+- `clasp push` publicó 21 archivos a las 17:12:01, hora de Lima.
+- La implementación web fue actualizada a la versión 8.
+- Descripción: `ActasReunion2IA_G - respaldo automático de modelo OpenAI`.
+- Se conservó la URL pública existente.
+- El commit y Git push se realizan como cierre de la publicación autorizada.
+
 # Cambio 0084
 Fecha: 2026-12-11
 Autor: Codex

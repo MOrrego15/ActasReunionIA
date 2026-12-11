@@ -6,6 +6,7 @@
  */
 
 const OPENAI_ENDPOINT = 'https://api.openai.com/v1/responses';
+const OPENAI_MODELO_RESPALDO = 'gpt-4o-mini';
 const OPENAI_CODIGOS_ERROR = Object.freeze({
   PARAMETRO_INVALIDO: 'OPENAI_PARAMETRO_INVALIDO',
   CONTEXTO_INVALIDO: 'OPENAI_CONTEXTO_INVALIDO',
@@ -69,32 +70,31 @@ function solicitarActaEstructurada(mensajes, contexto) {
     );
   }
 
-  const carga = {
-    model: configuracion.openAI.modelo,
-    reasoning: { effort: 'minimal' },
-    max_output_tokens: 2500,
-    input: mensajes,
-    text: {
-      format: {
-        type: 'json_schema',
-        name: 'respuesta_acta_validada',
-        strict: true,
-        schema: _openAIConstruirEsquemaActa()
-      }
-    }
-  };
+  let carga = _openAIConstruirCarga(
+    configuracion.openAI.modelo,
+    mensajes
+  );
   let respuestaHttp;
 
   try {
-    respuestaHttp = UrlFetchApp.fetch(OPENAI_ENDPOINT, {
-      method: 'post',
-      contentType: 'application/json',
-      headers: {
-        Authorization: 'Bearer ' + configuracion.openAI.apiKey
-      },
-      payload: JSON.stringify(carga),
-      muteHttpExceptions: true
-    });
+    respuestaHttp = _openAIEnviarSolicitud(
+      carga,
+      configuracion.openAI.apiKey
+    );
+    if (respuestaHttp.getResponseCode() === 404 &&
+      configuracion.openAI.modelo !== OPENAI_MODELO_RESPALDO) {
+      _openAIRegistrar(
+        'El modelo configurado no está disponible; se utilizará el respaldo.',
+        contexto,
+        { etapa: 'modelo_respaldo', resultado: 'reintento' },
+        false
+      );
+      carga = _openAIConstruirCarga(OPENAI_MODELO_RESPALDO, mensajes);
+      respuestaHttp = _openAIEnviarSolicitud(
+        carga,
+        configuracion.openAI.apiKey
+      );
+    }
   } catch (errorRed) {
     return _openAIFinalizarError(
       OPENAI_CODIGOS_ERROR.RED_ERROR,
@@ -104,11 +104,7 @@ function solicitarActaEstructurada(mensajes, contexto) {
     );
   }
 
-  const codigoHttpDiagnostico = respuestaHttp.getResponseCode();
-  const cuerpoHttpDiagnostico = respuestaHttp.getContentText();
-
   console.log('OPENAI_HTTP_STATUS=' + respuestaHttp.getResponseCode());
-  // console.log('OPENAI_HTTP_BODY=' + cuerpoHttpDiagnostico);
 
   try {
     const estadoHttp = respuestaHttp.getResponseCode();
@@ -168,6 +164,36 @@ function solicitarActaEstructurada(mensajes, contexto) {
       'respuesta'
     );
   }
+}
+
+function _openAIConstruirCarga(modelo, mensajes) {
+  const carga = {
+    model: modelo,
+    max_output_tokens: 2500,
+    input: mensajes,
+    text: {
+      format: {
+        type: 'json_schema',
+        name: 'respuesta_acta_validada',
+        strict: true,
+        schema: _openAIConstruirEsquemaActa()
+      }
+    }
+  };
+  if (/^(gpt-5|o[1-9])/.test(modelo)) {
+    carga.reasoning = { effort: 'minimal' };
+  }
+  return carga;
+}
+
+function _openAIEnviarSolicitud(carga, apiKey) {
+  return UrlFetchApp.fetch(OPENAI_ENDPOINT, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + apiKey },
+    payload: JSON.stringify(carga),
+    muteHttpExceptions: true
+  });
 }
 
 function _openAIExtraerTextoRespuesta(cuerpo) {

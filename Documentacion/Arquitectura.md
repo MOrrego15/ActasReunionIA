@@ -694,3 +694,7 @@ modelo declarado en `OPENAI_MODELO`.
 `OpenAI.gs` utiliza `POST /v1/responses`. Los mensajes del prompt se envían en
 `input`, el contrato estructurado se declara en `text.format` y el texto final
 se extrae de los elementos `output_text` de `output`.
+
+Si el modelo indicado por `OPENAI_MODELO` responde HTTP 404, el cliente realiza
+un único segundo intento con `gpt-4o-mini`. Otros estados HTTP no activan este
+respaldo y conservan su tratamiento normal.

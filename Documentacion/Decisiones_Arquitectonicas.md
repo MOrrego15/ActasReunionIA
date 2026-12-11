@@ -304,3 +304,13 @@ fusionarla con `main` sin autorización explícita.
   heredado incluso después de retirar la versión fechada del modelo.
 - **Consecuencia:** Se conserva el contrato interno `respuestaTexto` y no se
   altera la validación ni la generación documental posterior.
+
+## DA-036: Respaldo por indisponibilidad del modelo OpenAI
+
+- **Estado:** Aceptada.
+- **Decisión:** Ante HTTP 404 del modelo configurado, realizar un único intento
+  adicional con `gpt-4o-mini` y el mismo esquema estructurado.
+- **Motivo:** La clave operativa no tiene acceso al identificador `gpt-5`, aun
+  utilizando Responses API.
+- **Consecuencia:** La generación no depende del acceso a un modelo específico.
+  No se reintentan errores de autenticación, cuota ni servicio.

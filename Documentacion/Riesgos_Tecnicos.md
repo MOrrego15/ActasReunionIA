@@ -167,3 +167,7 @@ El uso de modelos actuales sobre endpoints heredados también puede devolver
 HTTP 404. La integración OpenAI debe mantenerse en Responses API y sus pruebas
 de contrato deben verificar `input`, `text.format` y la extracción de
 `output_text`.
+
+El modelo de respaldo se usa una sola vez y únicamente ante HTTP 404. Esta
+restricción evita duplicar solicitudes por errores de cuota, autenticación o
+servicio y limita el costo adicional al caso de modelo inexistente.
