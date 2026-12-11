@@ -162,3 +162,8 @@ mismo modo, reutilizar una clave de un proveedor con otro oculta el diagnóstico
 real. La mitigación consiste en mantener credenciales separadas, respetar el
 modelo configurable y registrar únicamente el estado HTTP y un código técnico,
 sin cuerpos de respuesta ni secretos.
+
+El uso de modelos actuales sobre endpoints heredados también puede devolver
+HTTP 404. La integración OpenAI debe mantenerse en Responses API y sus pruebas
+de contrato deben verificar `input`, `text.format` y la extracción de
+`output_text`.

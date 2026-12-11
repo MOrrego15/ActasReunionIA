@@ -15,7 +15,10 @@ const sandbox = {
       return {
         getResponseCode: () => 200,
         getContentText: () => JSON.stringify({
-          choices: [{ message: { content: '{}' } }]
+          output: [{
+            type: 'message',
+            content: [{ type: 'output_text', text: '{}' }]
+          }]
         })
       };
     }
@@ -34,8 +37,13 @@ const resultado = sandbox.solicitarActaEstructurada(
 );
 
 assert.strictEqual(resultado.exito, true);
-assert.strictEqual(solicitud.url, 'https://api.openai.com/v1/chat/completions');
+assert.strictEqual(solicitud.url, 'https://api.openai.com/v1/responses');
 assert.strictEqual(solicitud.carga.model, 'gpt-5');
 assert.notStrictEqual(solicitud.carga.model, 'gpt-5-mini-2025-08-07');
+assert.deepStrictEqual(
+  JSON.parse(JSON.stringify(solicitud.carga.input)),
+  [{ role: 'user', content: 'Contenido de prueba' }]
+);
+assert.strictEqual(solicitud.carga.text.format.type, 'json_schema');
 
 console.log('OpenAIConfiguracion.test.js: modelo configurado respetado.');

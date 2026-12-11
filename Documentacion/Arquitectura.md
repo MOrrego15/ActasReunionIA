@@ -690,3 +690,7 @@ Las configuraciones `geminiIA` y `openAI` conservan credenciales independientes.
 Si no existe `GEMINI_API_KEY`, el intento Gemini termina como configuración no
 disponible y el respaldo OpenAI utiliza exclusivamente `OPENAI_API_KEY` y el
 modelo declarado en `OPENAI_MODELO`.
+
+`OpenAI.gs` utiliza `POST /v1/responses`. Los mensajes del prompt se envían en
+`input`, el contrato estructurado se declara en `text.format` y el texto final
+se extrae de los elementos `output_text` de `output`.

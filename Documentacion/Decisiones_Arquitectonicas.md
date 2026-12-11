@@ -293,3 +293,14 @@ fusionarla con `main` sin autorización explícita.
 - **Consecuencia:** El flujo puede operar solo con OpenAI sin efectuar una
   solicitud Gemini inválida y permite cambiar el modelo desde Script
   Properties sin volver a publicar código.
+
+## DA-035: Migración de OpenAI a Responses API
+
+- **Estado:** Aceptada.
+- **Decisión:** Sustituir Chat Completions por `POST /v1/responses`, mantener el
+  mismo esquema estricto del acta en `text.format` y extraer únicamente bloques
+  `output_text`.
+- **Motivo:** El modelo configurado `gpt-5` respondió HTTP 404 en el endpoint
+  heredado incluso después de retirar la versión fechada del modelo.
+- **Consecuencia:** Se conserva el contrato interno `respuestaTexto` y no se
+  altera la validación ni la generación documental posterior.

@@ -4976,6 +4976,44 @@ el objeto está ausente.
   `https://script.google.com/macros/s/AKfycbw2-H74M7V7lRri9EC1yehucw-Z-3Z7wxr4IpcKJjJk-lxHxz-3Q08SE4306SEqhiQ/exec?vista=notas`.
 - El commit y Git push se realizan como cierre de la publicación autorizada.
 
+# Cambio 0084
+Fecha: 2026-12-11
+Autor: Codex
+
+## Incidencia
+
+Después de publicar la versión 6, la generación continuó informando
+`OPENAI_SOLICITUD_RECHAZADA`.
+
+## Diagnóstico
+
+Los registros de la ejecución de la versión 6 confirmaron que la configuración
+Gemini ausente ya se trata correctamente y que OpenAI continúa respondiendo
+HTTP 404 con `gpt-5`. La causa restante es el endpoint heredado
+`/v1/chat/completions`.
+
+## Solución local
+
+- Migrar la solicitud OpenAI a `POST /v1/responses`.
+- Enviar los mensajes mediante `input`.
+- Declarar JSON Schema mediante `text.format`.
+- Extraer la respuesta exclusivamente desde bloques `output_text`.
+- Conservar el contrato interno que entrega `respuestaTexto` al validador.
+
+## Validaciones
+
+- La prueba de integración simulada verifica endpoint, modelo, entrada y
+  formato estructurado.
+- Las 17 pruebas del proyecto finalizaron correctamente.
+
+## Estado
+
+- `clasp push` publicó 21 archivos a las 17:05:20, hora de Lima.
+- La implementación web independiente fue actualizada a la versión 7.
+- Descripción: `ActasReunion2IA_G - migración OpenAI Responses API`.
+- Se conservó la misma URL pública de la vista de notas.
+- El commit y Git push se realizan como cierre de la publicación autorizada.
+
 # Cambio 0082
 Fecha: 2026-08-19
 Autor: Codex

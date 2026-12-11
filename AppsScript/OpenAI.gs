@@ -1,11 +1,11 @@
 /**
  * Módulo: OpenAI
  *
- * Encapsula la comunicación técnica con Chat Completions y devuelve únicamente
+ * Encapsula la comunicación técnica con Responses API y devuelve únicamente
  * el texto útil. No valida el contrato funcional ni registra solicitudes.
  */
 
-const OPENAI_ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+const OPENAI_ENDPOINT = 'https://api.openai.com/v1/responses';
 const OPENAI_CODIGOS_ERROR = Object.freeze({
   PARAMETRO_INVALIDO: 'OPENAI_PARAMETRO_INVALIDO',
   CONTEXTO_INVALIDO: 'OPENAI_CONTEXTO_INVALIDO',
@@ -71,12 +71,12 @@ function solicitarActaEstructurada(mensajes, contexto) {
 
   const carga = {
     model: configuracion.openAI.modelo,
-    reasoning_effort: 'minimal',
-    max_completion_tokens: 2500,
-    messages: mensajes,
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
+    reasoning: { effort: 'minimal' },
+    max_output_tokens: 2500,
+    input: mensajes,
+    text: {
+      format: {
+        type: 'json_schema',
         name: 'respuesta_acta_validada',
         strict: true,
         schema: _openAIConstruirEsquemaActa()
@@ -127,13 +127,8 @@ function solicitarActaEstructurada(mensajes, contexto) {
     }
 
     const cuerpo = JSON.parse(textoRespuestaHttp);
-    const mensajeRespuesta = cuerpo && Array.isArray(cuerpo.choices) &&
-      cuerpo.choices.length > 0 && cuerpo.choices[0]
-      ? cuerpo.choices[0].message
-      : undefined;
-
-    if (mensajeRespuesta &&
-      esCadenaNoVacia(mensajeRespuesta.refusal)) {
+    const rechazo = _openAIExtraerRechazoRespuesta(cuerpo);
+    if (esCadenaNoVacia(rechazo)) {
       return _openAIFinalizarError(
         OPENAI_CODIGOS_ERROR.SOLICITUD_RECHAZADA,
         'OpenAI rechazó la solicitud.',
@@ -142,9 +137,7 @@ function solicitarActaEstructurada(mensajes, contexto) {
       );
     }
 
-    const respuestaTexto = mensajeRespuesta
-      ? mensajeRespuesta.content
-      : undefined;
+    const respuestaTexto = _openAIExtraerTextoRespuesta(cuerpo);
 
     if (!esCadenaNoVacia(respuestaTexto)) {
       return _openAIFinalizarError(
@@ -175,6 +168,38 @@ function solicitarActaEstructurada(mensajes, contexto) {
       'respuesta'
     );
   }
+}
+
+function _openAIExtraerTextoRespuesta(cuerpo) {
+  if (!cuerpo || !Array.isArray(cuerpo.output)) return undefined;
+  for (let i = 0; i < cuerpo.output.length; i += 1) {
+    const salida = cuerpo.output[i];
+    if (!salida || !Array.isArray(salida.content)) continue;
+    for (let j = 0; j < salida.content.length; j += 1) {
+      const contenido = salida.content[j];
+      if (contenido && contenido.type === 'output_text' &&
+        esCadenaNoVacia(contenido.text)) {
+        return contenido.text;
+      }
+    }
+  }
+  return undefined;
+}
+
+function _openAIExtraerRechazoRespuesta(cuerpo) {
+  if (!cuerpo || !Array.isArray(cuerpo.output)) return undefined;
+  for (let i = 0; i < cuerpo.output.length; i += 1) {
+    const salida = cuerpo.output[i];
+    if (!salida || !Array.isArray(salida.content)) continue;
+    for (let j = 0; j < salida.content.length; j += 1) {
+      const contenido = salida.content[j];
+      if (contenido && contenido.type === 'refusal' &&
+        esCadenaNoVacia(contenido.refusal)) {
+        return contenido.refusal;
+      }
+    }
+  }
+  return undefined;
 }
 
 function _openAIValidarMensajes(mensajes) {
