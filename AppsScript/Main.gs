@@ -413,16 +413,24 @@ function _mainProcesarDocumento(
     }
 
     const openAI = solicitarActaEstructurada(prompt.datos.mensajes, contexto);
-    if (!_mainResultadoExitoso(openAI) || !openAI.datos ||
-      !esCadenaNoVacia(openAI.datos.respuestaTexto)) {
+    let estructuracion = openAI;
+    if (!_mainResultadoExitoso(openAI) && openAI && openAI.error &&
+      openAI.error.codigo === 'OPENAI_SOLICITUD_RECHAZADA') {
+      estructuracion = construirRespuestaActaRespaldo(
+        lectura.datos.contenidoFuente,
+        contexto
+      );
+    }
+    if (!_mainResultadoExitoso(estructuracion) || !estructuracion.datos ||
+      !esCadenaNoVacia(estructuracion.datos.respuestaTexto)) {
       return _mainResultadoDesdeModulo(
-        posicion, MAIN_ETAPAS.OPENAI, correlativo, openAI,
+        posicion, MAIN_ETAPAS.OPENAI, correlativo, estructuracion,
         MAIN_CODIGOS_ERROR.OPENAI_ERROR
       );
     }
 
     const validacion = validarRespuestaActa(
-      openAI.datos.respuestaTexto,
+      estructuracion.datos.respuestaTexto,
       contexto
     );
     if (!_mainResultadoExitoso(validacion) || !validacion.datos ||

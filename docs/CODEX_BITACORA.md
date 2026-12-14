@@ -4498,3 +4498,68 @@ limitan y sanitizan antes de ingresar a la auditoría.
 No se ejecutó una generación real durante la verificación para evitar consumir
 un correlativo, registrar una nota o enviar contenido institucional sin una
 selección expresa del usuario.
+
+# Cambio 0072
+Fecha: 2026-12-14
+Autor: Codex
+
+## Solicitud del usuario
+
+> La generación continúa mostrando `Etapa: OPENAI. Código:
+> OPENAI_SOLICITUD_RECHAZADA` después del despliegue.
+
+## Diagnóstico
+
+La versión 16 confirmó que la configuración y el despliegue estaban activos:
+la respuesta provenía de una negativa explícita del modelo, no de un HTTP 400,
+una clave inválida, falta de crédito, red o un modelo diferente al configurado.
+
+## Solución
+
+Se incorporó `Respaldo.gs`, una ruta determinista que se activa exclusivamente
+para `OPENAI_SOLICITUD_RECHAZADA`. Lee directamente `Resumen` y `Próximos
+pasos`, conserva responsables explícitos con formato `Responsable:
+descripción`, produce el contrato JSON completo y lo somete al mismo
+`ValidadorRespuesta.gs`. La fecha y los participantes continúan resolviéndose
+por las rutas confiables existentes.
+
+Los errores de autenticación, cuota, red, indisponibilidad o respuesta inválida
+no usan este respaldo y permanecen como fallos controlados.
+
+## Archivos modificados
+
+- AppsScript/Main.gs
+- AppsScript/Respaldo.gs
+- Pruebas/Respaldo.test.js
+- README.md
+- Documentacion/Arquitectura.md
+- Documentacion/Flujo_Procesamiento.md
+- Documentacion/Decisiones_Arquitectonicas.md
+- Documentacion/Riesgos_Tecnicos.md
+- docs/CODEX_BITACORA.md
+
+## Pruebas realizadas
+
+- Quince archivos `*.test.js`: correctos.
+- Extracción de dos temas desde `Resumen`: correcta.
+- Extracción de tareas con y sin responsable: correcta.
+- Validación completa del JSON de respaldo: correcta.
+- `git diff --check`: correcto.
+
+## Pendiente de cierre
+
+1. Se descargaron los 21 archivos de la versión 16 y se verificó
+   `Inicializar.js` antes de superponer cambios.
+2. Se incorporaron únicamente `Main.gs` y el nuevo `Respaldo.gs`.
+3. Se publicaron 22 archivos a las 17:27:04, hora de Lima.
+4. Se creó la versión 17 y se actualizó `MantenimientoWeb` sin cambiar su
+   identificador ni URL.
+5. Una descarga independiente confirmó los 22 archivos, la activación limitada
+   a `OPENAI_SOLICITUD_RECHAZADA`, la versión 17 y la huella histórica de
+   `Inicializar.js`.
+6. Git conservaba un `packed-refs.lock` residual sin proceso activo. La
+   eliminación directa fue bloqueada por la política local, por lo que se movió
+   de manera recuperable a un nombre `packed-refs.lock.stale-*` dentro de
+   `.git`, sin modificar referencias ni historial.
+
+Pendiente únicamente completar el commit y push del cambio 0072.

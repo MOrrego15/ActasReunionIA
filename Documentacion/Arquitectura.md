@@ -476,7 +476,10 @@ de 322 puntos dentro de la misma fila.
   validación estricta. La solicitud usa exactamente `OPENAI_MODELO` y agrega
   `reasoning_effort: minimal` solo para familias de razonamiento compatibles.
   Un modelo configurado que no soporte el esquema produce un error HTTP
-  controlado; no se cambia el modelo ni se aplica fallback.
+  controlado y no se sustituye automáticamente. Solo una negativa explícita
+  `OPENAI_SOLICITUD_RECHAZADA` activa `Respaldo.gs`, que extrae de forma
+  determinista `Resumen` y `Próximos pasos` y entrega su JSON al mismo
+  `ValidadorRespuesta.gs`.
 - Apps Script no ofrece un parámetro documentado de timeout para
   `UrlFetchApp.fetch`; se usa el límite administrado por la plataforma.
 - La extracción tolerante acepta texto o cercos alrededor de un único objeto

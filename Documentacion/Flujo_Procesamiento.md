@@ -153,6 +153,10 @@ Se registra el error y no se invoca OpenAI. El documento no se marca como comple
 Se registra el estado técnico sanitizado. No se crea el entregable definitivo ni se confirma el procesamiento.
 La interfaz de generación dirigida muestra la etapa y el código funcional del
 fallo sin exponer el contenido de la reunión, la respuesta HTTP ni secretos.
+Como excepción, una negativa explícita del modelo activa la estructuración
+determinista desde `Resumen` y `Próximos pasos`. El resultado debe superar el
+mismo validador antes de continuar. Errores de autenticación, cuota, red,
+servicio o contrato inválido no activan esta ruta.
 
 ### 5.6 Fallo durante la generación o exportación
 

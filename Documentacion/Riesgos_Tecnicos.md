@@ -28,6 +28,7 @@ La valoración es inicial y deberá revisarse con datos de uso, volumen y polít
 | Registros excesivos filtran contenido de reuniones | Media | Alto | Registrar metadatos mínimos y errores sanitizados, nunca prompts completos por defecto. |
 | Cambios de API o modelo de OpenAI | Media | Medio | Encapsular la integración y mantener modelo y versión de prompt configurables. |
 | Parámetros incompatibles con el modelo OpenAI configurado | Media | Alto | Usar `OPENAI_MODELO` como fuente única y agregar opciones de razonamiento solo a familias compatibles. |
+| Una negativa del modelo impide generar un acta desde una nota estructurada | Media | Alto | Aplicar respaldo determinista solo para la negativa explícita, validar el mismo contrato y conservar la extracción independiente de participantes. |
 | Diferencias de zona horaria alteran nombres o carpetas | Media | Medio | Configurar explícitamente la zona horaria institucional. |
 | Ausencia de informe de asistencia omite participantes silenciosos | Alta | Medio | Documentar la limitación y usar únicamente etiquetas de hablante más organizador explícito para evitar falsos positivos. |
 | No existe una transcripción identificable y única | Media | Alto | Priorizar una marca única en el nombre, usar estructura conversacional como respaldo y detener el documento ante cero o múltiples coincidencias. |

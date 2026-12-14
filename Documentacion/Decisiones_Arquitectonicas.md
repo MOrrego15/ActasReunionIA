@@ -229,6 +229,21 @@ Este documento registra las decisiones iniciales, su motivación y las cuestione
   errores HTTP registran únicamente un código técnico sanitizado y la web
   presenta la etapa y el código funcional sin exponer datos de la reunión.
 
+## DA-032: Respaldo determinista ante negativa explícita de OpenAI
+
+- **Estado:** Aceptada.
+- **Decisión:** Cuando OpenAI devuelve exactamente
+  `OPENAI_SOLICITUD_RECHAZADA`, `Main.gs` invoca `Respaldo.gs`. Este módulo
+  extrae directamente el título, el contenido desarrollado de `Resumen` y las
+  tareas de `Próximos pasos`, conserva responsables solo cuando aparecen antes
+  de dos puntos y entrega un único JSON al validador vigente.
+- **Motivo:** Una negativa del modelo no debe impedir generar un acta cuando la
+  nota de Gemini ya contiene las secciones institucionales necesarias.
+- **Consecuencia:** La ruta no inventa fechas, horas, responsables ni
+  participantes; la fecha se mantiene resuelta por `Main.gs` y los asistentes
+  continúan procediendo de la transcripción. Autenticación, cuota, red,
+  indisponibilidad y respuestas inválidas siguen siendo errores terminales.
+
 ## Decisiones pendientes
 
 1. Criterio para identificar documentos como notas válidas de Gemini.
