@@ -473,8 +473,10 @@ de 322 puntos dentro de la misma fila.
 - Se usa `https://api.openai.com/v1/chat/completions` porque el contrato entre
   Prompt y OpenAI ya está expresado como mensajes `system` y `user`.
 - Se solicita Structured Outputs con `response_format` de tipo `json_schema` y
-  validación estricta. Un modelo configurado que no lo soporte produce un error
-  HTTP controlado; no se cambia el modelo ni se aplica fallback.
+  validación estricta. La solicitud usa exactamente `OPENAI_MODELO` y agrega
+  `reasoning_effort: minimal` solo para familias de razonamiento compatibles.
+  Un modelo configurado que no soporte el esquema produce un error HTTP
+  controlado; no se cambia el modelo ni se aplica fallback.
 - Apps Script no ofrece un parámetro documentado de timeout para
   `UrlFetchApp.fetch`; se usa el límite administrado por la plataforma.
 - La extracción tolerante acepta texto o cercos alrededor de un único objeto

@@ -69,20 +69,10 @@ function solicitarActaEstructurada(mensajes, contexto) {
     );
   }
 
-  const carga = {
-    model: 'gpt-5-mini-2025-08-07',
-    reasoning_effort: 'minimal',
-    max_completion_tokens: 2500,
-    messages: mensajes,
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
-        name: 'respuesta_acta_validada',
-        strict: true,
-        schema: _openAIConstruirEsquemaActa()
-      }
-    }
-  };
+  const carga = _openAIConstruirCarga(
+    configuracion.openAI.modelo,
+    mensajes
+  );
   let respuestaHttp;
 
   try {
@@ -104,16 +94,14 @@ function solicitarActaEstructurada(mensajes, contexto) {
     );
   }
 
-  const codigoHttpDiagnostico = respuestaHttp.getResponseCode();
-  const cuerpoHttpDiagnostico = respuestaHttp.getContentText();
-
-  console.log('OPENAI_HTTP_STATUS=' + respuestaHttp.getResponseCode());
-  // console.log('OPENAI_HTTP_BODY=' + cuerpoHttpDiagnostico);
-
   try {
     const estadoHttp = respuestaHttp.getResponseCode();
     if (estadoHttp < 200 || estadoHttp >= 300) {
-      return _openAIResultadoHttpError(estadoHttp, contexto);
+      return _openAIResultadoHttpError(
+        estadoHttp,
+        respuestaHttp.getContentText(),
+        contexto
+      );
     }
 
     const textoRespuestaHttp = respuestaHttp.getContentText();
@@ -175,6 +163,26 @@ function solicitarActaEstructurada(mensajes, contexto) {
       'respuesta'
     );
   }
+}
+
+function _openAIConstruirCarga(modelo, mensajes) {
+  const carga = {
+    model: modelo,
+    max_completion_tokens: 2500,
+    messages: mensajes,
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        name: 'respuesta_acta_validada',
+        strict: true,
+        schema: _openAIConstruirEsquemaActa()
+      }
+    }
+  };
+  if (/^(gpt-5|o[1-9])/i.test(modelo)) {
+    carga.reasoning_effort = 'minimal';
+  }
+  return carga;
 }
 
 function _openAIValidarMensajes(mensajes) {
@@ -245,9 +253,19 @@ function _openAIConstruirEsquemaActa() {
   };
 }
 
-function _openAIResultadoHttpError(estadoHttp, contexto) {
+function _openAIResultadoHttpError(estadoHttp, cuerpoHttp, contexto) {
   let codigo = OPENAI_CODIGOS_ERROR.SOLICITUD_RECHAZADA;
   let mensaje = 'OpenAI rechazó la solicitud.';
+  let codigoApi = '';
+  try {
+    const cuerpo = JSON.parse(cuerpoHttp);
+    codigoApi = cuerpo && cuerpo.error &&
+      typeof cuerpo.error.code === 'string'
+      ? cuerpo.error.code.trim().slice(0, 80)
+      : '';
+  } catch (errorParseo) {
+    codigoApi = '';
+  }
   if (estadoHttp === 401 || estadoHttp === 403) {
     codigo = OPENAI_CODIGOS_ERROR.AUTENTICACION_ERROR;
     mensaje = 'No fue posible autenticar la solicitud a OpenAI.';
@@ -258,15 +276,23 @@ function _openAIResultadoHttpError(estadoHttp, contexto) {
     codigo = OPENAI_CODIGOS_ERROR.SERVICIO_NO_DISPONIBLE;
     mensaje = 'El servicio de OpenAI no está disponible.';
   }
-  return _openAIFinalizarError(codigo, mensaje, contexto, 'http');
+  return _openAIFinalizarError(
+    codigo,
+    mensaje,
+    contexto,
+    'http',
+    codigoApi
+  );
 }
 
-function _openAIFinalizarError(codigo, mensaje, contexto, etapa) {
+function _openAIFinalizarError(codigo, mensaje, contexto, etapa, codigoApi) {
   const resultado = { exito: false, datos: null,
     error: { codigo: codigo, mensaje: mensaje } };
-  _openAIRegistrar(mensaje, contexto, {
+  const datosRegistro = {
     etapa: etapa, resultado: 'error', codigo: codigo
-  }, true);
+  };
+  if (esCadenaNoVacia(codigoApi)) datosRegistro.codigoApi = codigoApi;
+  _openAIRegistrar(mensaje, contexto, datosRegistro, true);
   return resultado;
 }
 

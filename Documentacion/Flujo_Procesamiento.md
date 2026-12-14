@@ -151,6 +151,8 @@ Se registra el error y no se invoca OpenAI. El documento no se marca como comple
 ### 5.5 Error o respuesta inválida de OpenAI
 
 Se registra el estado técnico sanitizado. No se crea el entregable definitivo ni se confirma el procesamiento.
+La interfaz de generación dirigida muestra la etapa y el código funcional del
+fallo sin exponer el contenido de la reunión, la respuesta HTTP ni secretos.
 
 ### 5.6 Fallo durante la generación o exportación
 

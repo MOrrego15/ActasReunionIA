@@ -4416,3 +4416,85 @@ README también refleja los nombres realmente publicados.
 ## Pendiente
 
 - Validar visualmente ambas vistas desde el navegador.
+
+# Cambio 0071
+Fecha: 2026-12-14
+Autor: Codex
+
+## Solicitud del usuario
+
+> Revisar y corregir el error `No fue posible generar el acta seleccionada`,
+> realizar todo el flujo solicitado y mantener el mismo enlace.
+
+## Respuesta de Codex
+
+Se identificó que `Config.gs` validaba `OPENAI_MODELO`, pero `OpenAI.gs`
+ignoraba ese valor y enviaba siempre un modelo fijado en el código junto con
+un parámetro de razonamiento específico. La integración ahora usa exactamente
+el modelo configurado y agrega `reasoning_effort: minimal` únicamente a
+familias compatibles. La interfaz conserva el mensaje seguro, pero incorpora
+la etapa y el código funcional cuando la generación falla.
+
+## Progreso relevante
+
+1. Se verificaron ruta, rama `main`, commit base y estado Git.
+2. Se leyeron la bitácora, la arquitectura, el flujo, las decisiones, los
+   riesgos y la estructura aplicables.
+3. Se intentó consultar despliegues y registros con `clasp`; Google respondió
+   `invalid_rapt`, por lo que fue necesario iniciar una reautenticación.
+4. Se corrigió la construcción de la solicitud OpenAI y se eliminó el registro
+   de diagnóstico directo que no respetaba el contrato común de auditoría.
+5. Se añadió una prueba aislada para modelos con y sin razonamiento
+   configurable.
+6. Las catorce pruebas Node finalizaron correctamente y `git diff --check` no
+   encontró errores.
+7. Se actualizaron README, arquitectura, flujo, decisiones y riesgos.
+
+## Archivos modificados
+
+- AppsScript/Main.gs
+- AppsScript/OpenAI.gs
+- Pruebas/OpenAIConfiguracion.test.js
+- README.md
+- Documentacion/Arquitectura.md
+- Documentacion/Flujo_Procesamiento.md
+- Documentacion/Decisiones_Arquitectonicas.md
+- Documentacion/Riesgos_Tecnicos.md
+- docs/CODEX_BITACORA.md
+
+## Compatibilidad y seguridad
+
+No se modifican el esquema JSON, el prompt, la generación documental, el
+control de procesados ni los dos modos de correlativo. No se registran claves,
+contenido de reuniones ni cuerpos HTTP. Los códigos técnicos de la API se
+limitan y sanitizan antes de ingresar a la auditoría.
+
+## Pruebas realizadas
+
+- Catorce archivos `*.test.js`: correctos.
+- Modelo `gpt-4.1-mini`: usa el valor configurado y omite
+  `reasoning_effort`.
+- Modelo `gpt-5-mini-2025-08-07`: usa el valor configurado y conserva
+  `reasoning_effort: minimal`.
+- `git diff --check`: correcto.
+
+## Despliegue y publicación
+
+1. La cuenta administradora completó la reautenticación exigida por Google.
+2. Se descargaron los 21 archivos remotos antes de publicar.
+3. `Inicializar.js` se conservó con SHA-256
+   `439730DC8D25647F8E7F1E6041BCF73E1DEF4057DD44632AD13437157D062D1E`.
+4. Se superpusieron únicamente `Main.gs` y `OpenAI.gs`; sus hashes coincidieron
+   con las fuentes locales probadas.
+5. Se publicaron 21 archivos a las 17:22:14, hora de Lima.
+6. Se creó la versión 16 y se actualizó `MantenimientoWeb` sin cambiar su
+   identificador ni URL.
+7. Una descarga independiente confirmó 21 archivos, el modelo configurable,
+   los parámetros condicionales, el mensaje con etapa y código, y la huella
+   histórica de `Inicializar.js`.
+8. La aplicación se abrió con la cuenta administradora y mostró correctamente
+   la lista de reuniones, la selección y ambos modos de generación.
+
+No se ejecutó una generación real durante la verificación para evitar consumir
+un correlativo, registrar una nota o enviar contenido institucional sin una
+selección expresa del usuario.

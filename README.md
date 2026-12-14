@@ -12,6 +12,8 @@ Microsoft Word verificable.
 - Lee las notas y la transcripción vinculada a la reunión.
 - Extrae participantes confirmados sin incorporar personas solo mencionadas.
 - Estructura el contenido del acta mediante una respuesta JSON validada.
+- Respeta el modelo definido en `OPENAI_MODELO` y aplica parámetros de
+  razonamiento únicamente a modelos compatibles.
 - Genera la cabecera y las secciones de la plantilla institucional.
 - Construye `Temas tratados` desde el resumen y el contenido de sus subtítulos.
 - Administra correlativos con bloqueo para impedir asignaciones concurrentes.
@@ -148,7 +150,8 @@ Get-ChildItem .\Pruebas -Filter *.test.js |
 
 La suite cubre, entre otros aspectos, cabecera, agenda, temas tratados,
 acuerdos, participantes, disponibilidad, generación dirigida, mantenimiento y
-exportación Word.
+exportación Word. También verifica que la solicitud a OpenAI use el modelo
+configurado sin agregar parámetros incompatibles.
 
 ## Seguridad y privacidad
 

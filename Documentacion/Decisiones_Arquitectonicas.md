@@ -215,6 +215,20 @@ Este documento registra las decisiones iniciales, su motivación y las cuestione
 - **Motivo:** Distinguir claramente la generación que respeta la secuencia automática de una generación excepcional con número explícito.
 - **Consecuencia:** La generación automática consume definitivamente el correlativo reservado aunque una etapa posterior falle. La generación SEC. mantiene la validación de unicidad contra `Procesados`. Ninguno de los modos permite regenerar una nota ya registrada.
 
+## DA-031: Modelo OpenAI configurable y parámetros compatibles
+
+- **Estado:** Aceptada.
+- **Decisión:** `OpenAI.gs` utilizará exactamente el modelo validado desde la
+  propiedad `OPENAI_MODELO`. El parámetro `reasoning_effort` se incluirá solo
+  para familias de modelos de razonamiento compatibles; las demás conservarán
+  el mismo esquema estricto sin ese parámetro.
+- **Motivo:** Evitar que un modelo fijado en código contradiga la configuración
+  operativa y que parámetros específicos provoquen rechazos HTTP en modelos
+  compatibles con Structured Outputs pero sin razonamiento configurable.
+- **Consecuencia:** Cambiar el modelo autorizado no requiere editar código. Los
+  errores HTTP registran únicamente un código técnico sanitizado y la web
+  presenta la etapa y el código funcional sin exponer datos de la reunión.
+
 ## Decisiones pendientes
 
 1. Criterio para identificar documentos como notas válidas de Gemini.

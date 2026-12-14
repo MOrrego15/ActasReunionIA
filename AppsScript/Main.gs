@@ -363,7 +363,10 @@ function _mainEjecutarGeneracionSeleccionada(
         exito: false, datos: null,
         error: {
           codigo: resultado.codigoError || MAIN_CODIGOS_ERROR.ERROR,
-          mensaje: 'No fue posible generar el acta seleccionada.'
+          mensaje: 'No fue posible generar el acta seleccionada. Etapa: ' +
+            (resultado.etapaFinal || MAIN_ETAPAS.FINALIZADO) +
+            '. Código: ' +
+            (resultado.codigoError || MAIN_CODIGOS_ERROR.ERROR) + '.'
         }
       };
 }
